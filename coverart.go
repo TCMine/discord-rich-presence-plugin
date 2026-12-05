@@ -22,12 +22,7 @@ const (
 	caaTimeOut = 4000 // 4 seconds timeout for CAA HEAD requests to avoid blocking NowPlaying
 )
 
-const (
-	uploadCacheImgHash string = ""
-	uploadCacheURL string = ""
-	uploadCacheTimestamp int64 = 0
-	uploadMaxTime int64 = uguuCacheTTL//3600
-)
+var uploadMaxTime int64 = 10800 // 3h
 
 func MD5(input string) string {
 	sum := md5.Sum([]byte(input))
@@ -118,6 +113,13 @@ type uguuResponse struct {
 		URL string `json:"url"`
 	} `json:"files"`
 }
+type litterboxResponse string
+type tmpfilesResponse struct {
+	Status string `json:"status"`
+	Data   struct {
+		URL string `json:"url"`
+	} `json:"data"`
+}
 
 // getImageURL retrieves the track artwork URL, checking CAA first if enabled,
 // then uguu.se, then direct Navidrome URL.
@@ -152,7 +154,7 @@ func getImageDirect(trackID string) string {
 	return artworkURL
 }
 
-// getImageViaUguu fetches artwork and uploads it to uguu.se.
+// getImageViaUguu fetches artwork and uploads it.
 func getImageViaUguu(username, trackID string) string {
 	contentType, data, err := host.SubsonicAPICallRaw(fmt.Sprintf("/getCoverArt?u=%s&id=%s&size=300", username, trackID))
 	if err != nil {
@@ -162,7 +164,7 @@ func getImageViaUguu(username, trackID string) string {
 
 	// Check cache first
 	imageHash := MD5(string(data))
-	cacheKey := fmt.Sprintf("uguu.artwork.%s", imageHash)
+	cacheKey := fmt.Sprintf("upload.artwork.%s", imageHash)
 	cachedURL, exists, err := host.CacheGetString(cacheKey)
 	if err == nil && exists {
 		pdk.Log(pdk.LogDebug, fmt.Sprintf("Cache hit for uploaded artwork: %s", trackID))
@@ -171,8 +173,8 @@ func getImageViaUguu(username, trackID string) string {
 
 	// Fetch artwork data from Navidrome
 
-	// Upload to uguu.se
-	url, err := uploadToUguu(data, contentType)
+	// Upload cover art
+	url, err := uploadCover(data, contentType)
 	if err != nil {
 		pdk.Log(pdk.LogWarn, fmt.Sprintf("Failed to upload image: %v", err))
 		return ""
@@ -182,53 +184,70 @@ func getImageViaUguu(username, trackID string) string {
 	return url
 }
 
-// uploadToUguu uploads image data to uguu.se and returns the file URL.
-func uploadToUguu(imageData []byte, contentType string) (string, error) {
+// uploadCover uploads image data and returns the file URL.
+func uploadCover(imageData []byte, contentType string) (string, error) {
 	// Build multipart/form-data body manually (TinyGo-compatible)
 	boundary := "----NavidromeCoverArt"
 	var body []byte
-
-	body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
-	body = append(body, []byte(fmt.Sprintf("Content-Disposition: form-data; name=\"files[]\"; filename=\"cover.webp\"\r\n"))...)
-	body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n", contentType))...)
-	body = append(body, []byte("\r\n")...)
-	body = append(body, imageData...)
-	body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
-
-	// litterbox 
-	// body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
-	// body = append(body, []byte(
-	// 	"Content-Disposition: form-data; name=\"reqtype\"\r\n\r\n",
-	// )...)
-	// body = append(body, []byte("fileupload\r\n")...)
-	// body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+	var url string
 	
-	// body = append(body, []byte(
-	// 	"Content-Disposition: form-data; name=\"time\"\r\n\r\n",
-	// )...)
-	// body = append(body, []byte("1h\r\n")...)
-	// body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
-		
-	// body = append(body, []byte(
-	// 	"Content-Disposition: form-data; name=\"fileToUpload\"; filename=\"cover.webp\"\r\n",
-	// )...)
-	// body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n\r\n", contentType))...)
-	// body = append(body, imageData...)
-	// body = append(body, []byte("\r\n")...)
+	switch pdk.GetConfig(uploadServiceKey) {
+	case "Uguu.se":
+		url = "https://uguu.se/upload"
+		// uguu.se
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+		body = append(body, []byte(fmt.Sprintf("Content-Disposition: form-data; name=\"files[]\"; filename=\"cover.webp\"\r\n"))...)
+		body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n", contentType))...)
+		body = append(body, []byte("\r\n")...)
+		body = append(body, imageData...)
+		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
+		var result = &uguuResponse
 
-	// tmpfiles
-	//expire := uploadMaxTime // 30 minutes
-	// body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
-	// body = append(body, []byte(
-	// 	`Content-Disposition: form-data; name="expire"`+"\r\n\r\n",
-	// )...)
-	// body = append(body, []byte(strconv.FormatInt(uploadMaxTime, 10))...)
-	// body = append(body, []byte("\r\n")...)
-	// body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
+	case "Litterbox"
+		url = "https://litterbox.catbox.moe/resources/internals/api.php"
+		// litterbox
+		uploadMaxTime = 3600
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+		body = append(body, []byte(
+			"Content-Disposition: form-data; name=\"reqtype\"\r\n\r\n",
+		)...)
+		body = append(body, []byte("fileupload\r\n")...)
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+
+		body = append(body, []byte(
+			"Content-Disposition: form-data; name=\"time\"\r\n\r\n",
+		)...)
+		body = append(body, []byte("1h\r\n")...) // 1 hour
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+			
+		body = append(body, []byte(
+			"Content-Disposition: form-data; name=\"fileToUpload\"; filename=\"cover.webp\"\r\n",
+		)...)
+		body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n\r\n", contentType))...)
+		body = append(body, imageData...)
+		body = append(body, []byte("\r\n")...)
+		var result = &litterboxResponse
+
+	case "TmpFiles"
+		url = "https://tmpfiles.org/api/v1/upload"
+		// tmpfiles
+		// expire := uploadMaxTime // 30 minutes
+		uploadMaxTime = 3600
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+		body = append(body, []byte(
+			`Content-Disposition: form-data; name="expire"`+"\r\n\r\n",
+		)...)
+		body = append(body, []byte(strconv.FormatInt(uploadMaxTime, 10))...)
+		body = append(body, []byte("\r\n")...)
+		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
+		var result = &tmpfilesResponse
+	default:
+		return "", fmt.Errorf("unknown upload service")
+	}
 
 	resp, err := host.HTTPSend(host.HTTPRequest{
 		Method:  "POST",
-		URL:     "https://uguu.se/upload",
+		URL:     url,
 		Headers: map[string]string{"Content-Type": fmt.Sprintf("multipart/form-data; boundary=%s", boundary)},
 		Body:    body,
 	})
@@ -236,21 +255,52 @@ func uploadToUguu(imageData []byte, contentType string) (string, error) {
 		return "", fmt.Errorf("Artwork upload failed: %w", err)
 	}
 	if resp.StatusCode >= 400 {
-		return "", fmt.Errorf("Artwork upload failed: HTTP %d", resp.StatusCode)
+		return "", fmt.Errorf(
+			"artwork upload failed: HTTP %d: %s",
+			resp.StatusCode,
+			strings.TrimSpace(string(resp.Body)),
+		)
 	}
 
-	var result uguuResponse
-	if err := json.Unmarshal(resp.Body, &result); err != nil {
+	if err := json.Unmarshal(resp.Body, result); err != nil {
 		return "", fmt.Errorf("failed to parse API response: %w", err)
 	}
 
-	if !result.Success || len(result.Files) == 0 {
+	if !result.Success {
 		return "", fmt.Errorf("Artwork upload was not successful")
 	}
 
-	if result.Files[0].URL == "" {
-		return "", fmt.Errorf("Upload API returned empty URL")
-	}
+	// if result.Files[0].URL == "" {
+	// 	return "", fmt.Errorf("Upload API returned empty URL")
+	// }
 
-	return result.Files[0].URL, nil
+	// feeling very lazy; do another switch
+	switch pdk.GetConfig(uploadServiceKey) {
+	case "Uguu.se":
+		var result uguuResponse
+		if err := json.Unmarshal(resp.Body, &result); err != nil {
+			return "", fmt.Errorf("parse Uguu response: %w", err)
+		}
+		if !result.Success || len(result.Files) == 0 || result.Files[0].URL == "" {
+			return "", fmt.Errorf("Uguu returned no file URL")
+		}
+		return result.Files[0].URL, nil
+
+	case "Litterbox":
+		url := strings.TrimSpace(string(resp.Body))
+		if url == "" {
+			return "", fmt.Errorf("Litterbox returned an empty URL")
+		}
+		return url, nil
+
+	case "TmpFiles":
+		var result tmpfilesResponse
+		if err := json.Unmarshal(resp.Body, &result); err != nil {
+			return "", fmt.Errorf("parse tmpfiles response: %w", err)
+		}
+		if result.Status != "success" || result.Data.URL == "" {
+			return "", fmt.Errorf("tmpfiles returned no file URL")
+		}
+		return result.Data.URL, nil
+	}
 }

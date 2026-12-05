@@ -408,14 +408,24 @@ func (r *discordRPC) connect(username, token string) error {
 		return fmt.Errorf("failed to connect to WebSocket: %w", err)
 	}
 
+	mobile, _ := pdk.GetConfig(appearOnMobile)
+
+	os := "Windows 10"
+	browser := "Discord Client"
+
+	if mobile == "true" {
+		os = "iOS"
+		browser = "Discord iOS"
+	}
+
 	// Send identify payload
 	payload := identifyPayload{
 		Token:   token,
 		Intents: 0,
 		Properties: identifyProperties{
-			OS:      "Windows 10",
-			Browser: "Discord Client",
-			Device:  "Discord Client",
+			OS:      os,
+			Browser: browser,
+			Device:  "",
 		},
 	}
 	if err := r.sendMessage(username, gateOpCode, payload); err != nil {

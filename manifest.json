@@ -97,6 +97,17 @@
           "title": "Upload artwork to hosting provider (enable if Navidrome is not publicly accessible)",
           "default": false
         },
+        "uploadservice": {
+          "type": "string",
+          "title": "Artwork hosting provider",
+          "description": "Choose which service to upload artwork to (experimental)",
+          "oneOf": [
+            "Uguu.se",
+            "Litterbox",
+            "TmpFiles"
+          ],
+          "default": "Uguu.se"
+        },
         "spotifylinks": {
           "type": "boolean",
           "title": "Enable Spotify link-through",
@@ -122,6 +133,12 @@
                 "title": "Discord Token",
                 "description": "The user's Discord token (keep this secret!)",
                 "minLength": 1
+              },
+              "appearonmobile": {
+                "type": "boolean",
+                "title": "Appear on Mobile",
+                "description": "Display your presence as a mobile user",
+                "default": false
               },
               "presencestatus": {
                 "type": "string",
@@ -205,6 +222,19 @@
         },
         {
           "type": "Control",
+          "scope": "#/properties/uploadservice",
+          "rule": {
+            "effect": "SHOW",
+            "condition": {
+              "scope": "#/properties/uguuenabled",
+              "schema": {
+                "const": "true"
+              }
+            }
+          }
+        },
+        {
+          "type": "Control",
           "scope": "#/properties/spotifylinks"
         },
         {
@@ -225,6 +255,10 @@
                   "options": {
                     "format": "password"
                   }
+                },
+                {
+                  "type": "Control",
+                  "scope": "#/properties/appearonmobile"
                 },
                 {
                   "type": "Control",

@@ -32,6 +32,8 @@ const (
 	spotifyLinksKey         = "spotifylinks"
 	caaEnabledKey           = "caaenabled"
 	uguuEnabledKey          = "uguuenabled"
+	uploadServiceKey        = "uploadservice"
+	appearOnMobile          = "appearonmobile"
 )
 
 const (
