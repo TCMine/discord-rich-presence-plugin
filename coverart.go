@@ -190,6 +190,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 	boundary := "----NavidromeCoverArt"
 	var body []byte
 	var url string
+	var result struct
 	
 	switch pdk.GetConfig(uploadServiceKey) {
 	case "Uguu.se":
@@ -201,7 +202,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte("\r\n")...)
 		body = append(body, imageData...)
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
-		var result = &uguuResponse
+		result = &uguuResponse
 
 	case "Litterbox":
 		url = "https://litterbox.catbox.moe/resources/internals/api.php"
@@ -226,7 +227,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n\r\n", contentType))...)
 		body = append(body, imageData...)
 		body = append(body, []byte("\r\n")...)
-		var result = &litterboxResponse
+		result = &litterboxResponse
 
 		case "TmpFiles":
 		url = "https://tmpfiles.org/api/v1/upload"
@@ -240,7 +241,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte(strconv.FormatInt(uploadMaxTime, 10))...)
 		body = append(body, []byte("\r\n")...)
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
-		var result = &tmpfilesResponse
+		result = &tmpfilesResponse
 	default:
 		return "", fmt.Errorf("unknown upload service")
 	}
