@@ -3,7 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
+	"strings",
+	"strconv"
 
 	"crypto/md5"
 	"encoding/hex"
@@ -191,8 +192,10 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 	var body []byte
 	var url string
 	var result any // bad practice, i know. i just don't feel like learning go.
+
+	uploadService, _ := pdk.GetConfig(uploadServiceKey)
 	
-	switch pdk.GetConfig(uploadServiceKey) {
+	switch uploadService {
 	case "Uguu.se":
 		url = "https://uguu.se/upload"
 		// uguu.se
@@ -202,7 +205,6 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte("\r\n")...)
 		body = append(body, imageData...)
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
-		result = &uguuResponse
 
 	case "Litterbox":
 		url = "https://litterbox.catbox.moe/resources/internals/api.php"
@@ -227,7 +229,6 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n\r\n", contentType))...)
 		body = append(body, imageData...)
 		body = append(body, []byte("\r\n")...)
-		result = &litterboxResponse
 
 	case "TmpFiles":
 		url = "https://tmpfiles.org/api/v1/upload"
@@ -238,10 +239,9 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte(
 			`Content-Disposition: form-data; name="expire"`+"\r\n\r\n",
 		)...)
-		body = append(body, []byte(strconv.FormatInt(uploadMaxTime, 10))...)
+		body = append(body, []byte(strconv.Itoa(uploadMaxTime))...)
 		body = append(body, []byte("\r\n")...)
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
-		result = &tmpfilesResponse
 	default:
 		return "", fmt.Errorf("unknown upload service")
 	}
@@ -276,7 +276,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 	// }
 
 	// feeling very lazy; do another switch
-	switch pdk.GetConfig(uploadServiceKey) {
+	switch uploadService {
 	case "Uguu.se":
 		var result uguuResponse
 		if err := json.Unmarshal(resp.Body, &result); err != nil {
@@ -304,4 +304,5 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		}
 		return result.Data.URL, nil
 	}
+	return "", fmt.Errorf("Artwork upload was not successful")
 }
