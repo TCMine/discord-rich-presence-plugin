@@ -191,7 +191,6 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 	boundary := "----NavidromeCoverArt"
 	var body []byte
 	var url string
-	var result any // bad practice, i know. i just don't feel like learning go.
 
 	uploadService, _ := pdk.GetConfig(uploadServiceKey)
 	
