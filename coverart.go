@@ -203,7 +203,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
 		var result = &uguuResponse
 
-	case "Litterbox"
+	case "Litterbox":
 		url = "https://litterbox.catbox.moe/resources/internals/api.php"
 		// litterbox
 		uploadMaxTime = 3600
@@ -228,7 +228,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte("\r\n")...)
 		var result = &litterboxResponse
 
-	case "TmpFiles"
+		case "TmpFiles":
 		url = "https://tmpfiles.org/api/v1/upload"
 		// tmpfiles
 		// expire := uploadMaxTime // 30 minutes
