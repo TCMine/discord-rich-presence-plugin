@@ -229,7 +229,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n\r\n", contentType))...)
 		body = append(body, imageData...)
 		body = append(body, []byte("\r\n")...)
-
+		body = append(body, []byte(fmt.Sprintf("--%s--\r\n", boundary))...)
 	case "TmpFiles":
 		url = "https://tmpfiles.org/api/v1/upload"
 		// tmpfiles
@@ -237,10 +237,17 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		uploadMaxTime = 3600
 		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
 		body = append(body, []byte(
+			"Content-Disposition: form-data; name=\"file\"; filename=\"cover.webp\"\r\n",
+		)...)
+		body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n\r\n", contentType))...)
+		body = append(body, imageData...)
+		body = append(body, []byte("\r\n")...)
+
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+		body = append(body, []byte(
 			`Content-Disposition: form-data; name="expire"`+"\r\n\r\n",
 		)...)
 		body = append(body, []byte(strconv.Itoa(int(uploadMaxTime)))...)
-		body = append(body, []byte("\r\n")...)
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
 	default:
 		return "", fmt.Errorf("unknown upload service")
