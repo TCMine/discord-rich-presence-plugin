@@ -300,7 +300,12 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		if result.Status != "success" || result.Data.URL == "" {
 			return "", fmt.Errorf("tmpfiles returned no file URL")
 		}
-		return result.Data.URL, nil
+		return strings.Replace(
+			result.Data.URL,
+			"org/",
+			"org/dl/",
+			1,
+		), nil
 	}
 	return "", fmt.Errorf("Artwork upload was not successful")
 }
