@@ -270,10 +270,6 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		)
 	}
 
-	if err := json.Unmarshal(resp.Body, result); err != nil {
-		return "", fmt.Errorf("failed to parse API response: %w", err)
-	}
-
 	// if result.Files[0].URL == "" {
 	// 	return "", fmt.Errorf("Upload API returned empty URL")
 	// }
