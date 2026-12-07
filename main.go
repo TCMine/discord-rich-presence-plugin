@@ -193,29 +193,26 @@ func (p *discordPlugin) handlePlayingOrPaused(input scrobbler.PlaybackReportRequ
 
 	activityName, statusDisplayType := resolveActivityName(input.Track)
 
-	spotifyURL, artistSearchURL := resolveSpotifyLinks(input.Track)
-
+	
 	pauseEnabled, _ := pdk.GetConfig(pauseEnabledKey)
-
+	
 	rate := input.PlaybackRate
 	if rate <= 0 {
 		rate = 1.0
 	}
-
+	
 	// Convert track-time position to wall-clock elapsed time
 	wallElapsedMs := int64(float64(input.PositionMs) / rate)
 	wallDurationMs := int64(float64(int64(input.Track.Duration)*1000) / rate)
-
+	
 	ts := activityTimestamps{
 		Start: input.Timestamp*1000 - wallElapsedMs,
 		End:   input.Timestamp*1000 - wallElapsedMs + wallDurationMs,
 	}
 	assets := activityAssets{
-		LargeImage: getImageURL(input.Username, input.Track),
-		LargeText:  input.Track.Album,
-		LargeURL:   spotifyURL,
+		LargeText:  input.Track.Album
 	}
-
+	
 	if paused {
 		if pauseEnabled == "true" {
 			ts = activityTimestamps{Start: input.Timestamp * 1000}
@@ -225,8 +222,11 @@ func (p *discordPlugin) handlePlayingOrPaused(input scrobbler.PlaybackReportRequ
 			pdk.Log(pdk.LogInfo, fmt.Sprintf("Pausing presence.", rpc.clearActivity(input.Username)))
 			return nil
 		}
-		
 	}
+	
+	spotifyURL, artistSearchURL := resolveSpotifyLinks(input.Track)
+	assets.LargeURL = spotifyURL;
+	assets.LargeImage = getImageURL(input.Username, input.Track);
 
 	return rpc.sendActivity(clientID, input.Username, userConfig.Token, activity{
 		Application:       clientID,
