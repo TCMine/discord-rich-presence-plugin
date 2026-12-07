@@ -210,7 +210,7 @@ func (p *discordPlugin) handlePlayingOrPaused(input scrobbler.PlaybackReportRequ
 		End:   input.Timestamp*1000 - wallElapsedMs + wallDurationMs,
 	}
 	assets := activityAssets{
-		LargeText:  input.Track.Album
+		LargeText:  input.Track.Album,
 	}
 	
 	if paused {
@@ -223,7 +223,7 @@ func (p *discordPlugin) handlePlayingOrPaused(input scrobbler.PlaybackReportRequ
 			return nil
 		}
 	}
-	
+
 	spotifyURL, artistSearchURL := resolveSpotifyLinks(input.Track)
 	assets.LargeURL = spotifyURL;
 	assets.LargeImage = getImageURL(input.Username, input.Track);
