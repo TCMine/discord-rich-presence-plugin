@@ -190,7 +190,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 	boundary := "----NavidromeCoverArt"
 	var body []byte
 	var url string
-	var result struct
+	var result any // bad practice, i know. i just don't feel like learning go.
 	
 	switch pdk.GetConfig(uploadServiceKey) {
 	case "Uguu.se":
@@ -229,7 +229,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte("\r\n")...)
 		result = &litterboxResponse
 
-		case "TmpFiles":
+	case "TmpFiles":
 		url = "https://tmpfiles.org/api/v1/upload"
 		// tmpfiles
 		// expire := uploadMaxTime // 30 minutes
