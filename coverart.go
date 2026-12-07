@@ -3,8 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"strings",
-	"strconv",
+	"strings"
+	"strconv"
 
 	"crypto/md5"
 	"encoding/hex"
