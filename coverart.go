@@ -239,7 +239,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		body = append(body, []byte(
 			`Content-Disposition: form-data; name="expire"`+"\r\n\r\n",
 		)...)
-		body = append(body, []byte(strconv.Itoa(uploadMaxTime))...)
+		body = append(body, []byte(strconv.Itoa(int(uploadMaxTime)))...)
 		body = append(body, []byte("\r\n")...)
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
 	default:
@@ -265,10 +265,6 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 
 	if err := json.Unmarshal(resp.Body, result); err != nil {
 		return "", fmt.Errorf("failed to parse API response: %w", err)
-	}
-
-	if !result.Success {
-		return "", fmt.Errorf("Artwork upload was not successful")
 	}
 
 	// if result.Files[0].URL == "" {
