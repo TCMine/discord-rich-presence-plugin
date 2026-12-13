@@ -121,6 +121,13 @@ type tmpfilesResponse struct {
 		URL string `json:"url"`
 	} `json:"data"`
 }
+type tempfileResponse struct {
+	Success string `json:"success"`
+	Files   []struct {
+		URL string `json:"url"`
+	} `json:"files"`
+	Message string `json:"message"`
+}
 
 // getImageURL retrieves the track artwork URL, checking CAA first if enabled,
 // then uguu.se, then direct Navidrome URL.
@@ -248,6 +255,24 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		)...)
 		body = append(body, []byte(strconv.Itoa(int(uploadMaxTime)))...)
 		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
+	case "TempFile":
+		url = "https://tempfile.org/api/upload/local"
+		// tempfile
+		uploadMaxTime = 3600
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+		body = append(body, []byte(
+			"Content-Disposition: form-data; name=\"files\"; filename=\"cover.webp\"\r\n",
+		)...)
+		body = append(body, []byte(fmt.Sprintf("Content-Type: %s\r\n\r\n", contentType))...)
+		body = append(body, imageData...)
+		body = append(body, []byte("\r\n")...)
+
+		body = append(body, []byte(fmt.Sprintf("--%s\r\n", boundary))...)
+		body = append(body, []byte(
+			`Content-Disposition: form-data; name="expiryHours"`+"\r\n\r\n",
+		)...)
+		body = append(body, []byte("1")...)
+		body = append(body, []byte(fmt.Sprintf("\r\n--%s--\r\n", boundary))...)
 	default:
 		return "", fmt.Errorf("unknown upload service")
 	}
@@ -293,19 +318,14 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		return url, nil
 
 	case "TmpFiles":
-		var result tmpfilesResponse
+		var result tempfileResponse
 		if err := json.Unmarshal(resp.Body, &result); err != nil {
-			return "", fmt.Errorf("parse tmpfiles response: %w", err)
+			return "", fmt.Errorf("parse tempfile response: %w", err)
 		}
-		if result.Status != "success" || result.Data.URL == "" {
-			return "", fmt.Errorf("tmpfiles returned no file URL")
+		if !result.Success == "" || len(result.Files) == 0 || result.Files[0].URL == "" {
+			return "", fmt.Errorf("tempfile returned no file URL")
 		}
-		return strings.Replace(
-			result.Data.URL,
-			"org/",
-			"org/dl/",
-			1,
-		), nil
+		return result.Files[0].URL + "preview", nil
 	}
 	return "", fmt.Errorf("Artwork upload was not successful")
 }

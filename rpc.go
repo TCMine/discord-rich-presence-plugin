@@ -410,12 +410,12 @@ func (r *discordRPC) connect(username, token string) error {
 
 	mobile, _ := pdk.GetConfig(appearOnMobile)
 
-	os := "Windows 10"
 	browser := "Discord Client"
+	device := "Windows 10"
 
 	if mobile == "true" {
-		os = "iOS"
-		browser = "Discord iOS"
+		browser = "Discord Android"
+		device = "Discord Android"
 	}
 
 	// Send identify payload
@@ -423,9 +423,9 @@ func (r *discordRPC) connect(username, token string) error {
 		Token:   token,
 		Intents: 0,
 		Properties: identifyProperties{
-			OS:      os,
+			OS:      "Linux",
 			Browser: browser,
-			Device:  "",
+			Device:  device,
 		},
 	}
 	if err := r.sendMessage(username, gateOpCode, payload); err != nil {

@@ -113,6 +113,10 @@
             {
               "const": "TmpFiles",
               "title": "TmpFiles"
+            },
+            {
+              "const": "TempFile",
+              "title": "TempFile"
             }
           ],
           "default": "Uguu.se"
