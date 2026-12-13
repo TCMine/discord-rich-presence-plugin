@@ -122,7 +122,7 @@ type tmpfilesResponse struct {
 	} `json:"data"`
 }
 type tempfileResponse struct {
-	Success string `json:"success"`
+	Success bool `json:"success"`
 	Files   []struct {
 		URL string `json:"url"`
 	} `json:"files"`
