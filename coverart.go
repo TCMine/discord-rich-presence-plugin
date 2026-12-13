@@ -323,7 +323,7 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 			return "", fmt.Errorf("parse tempfile response: %w", err)
 		}
 		if !result.Success || len(result.Files) == 0 || result.Files[0].URL == "" {
-			return "", fmt.Errorf("tempfile returned no file URL")
+			return "", fmt.Errorf("tempfile returned no file URL: " + result.Message)
 		}
 		return result.Files[0].URL + "preview", nil
 	}
