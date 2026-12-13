@@ -25,7 +25,13 @@ Based on the [Navicord](https://github.com/logixism/navicord) project.
 - Automatic presence clearing when playback stops
 - Multi-user support with individual Discord tokens
 - Optional album art from [Cover Art Archive](https://coverartarchive.org) for MusicBrainz-tagged music
-- Optional image hosting via [uguu.se](https://uguu.se) for non-public Navidrome instances
+In this fork:
+- Optional image hosting via various hosting services for non-public Navidrome instances
+- Ability to hide paused state
+- Animated WebP cover support
+- Option to choose status (patch by vekvoid: https://github.com/navidrome/discord-rich-presence-plugin/pull/40)
+- Option to choose activity display type (artist or song name as the activity name instead of "Navidrome")
+- Option to appear as a mobile client (WIP)
 
 <img alt="Discord Rich Presence showing currently playing track with album art, artist, and playback progress" src="https://raw.githubusercontent.com/navidrome/discord-rich-presence-plugin/master/.github/ss-richpresence.webp">
 
