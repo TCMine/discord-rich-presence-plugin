@@ -24,7 +24,8 @@ Based on the [Navicord](https://github.com/logixism/navicord) project.
 - Displays playback progress with start/end timestamps
 - Automatic presence clearing when playback stops
 - Multi-user support with individual Discord tokens
-- Optional album art from [Cover Art Archive](https://coverartarchive.org) for MusicBrainz-tagged music <br>
+- Optional album art from [Cover Art Archive](https://coverartarchive.org) for MusicBrainz-tagged music
+
 In this fork:
 - Optional image hosting via various hosting services for non-public Navidrome instances
 - Ability to hide paused state
