@@ -187,6 +187,7 @@ func getImageViaUguu(username, trackID string) string {
 		pdk.Log(pdk.LogWarn, fmt.Sprintf("Failed to upload image: %v", err))
 		return ""
 	}
+	pdk.Log(pdk.LogDebug, fmt.Sprintf("Uploaded artwork: %s", url))
 
 	_ = host.CacheSetString(cacheKey, url, uploadMaxTime)
 	return url
