@@ -316,8 +316,22 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 			return "", fmt.Errorf("Litterbox returned an empty URL")
 		}
 		return url, nil
-
+	
 	case "TmpFiles":
+		var result tmpfilesResponse
+		if err := json.Unmarshal(resp.Body, &result); err != nil {
+			return "", fmt.Errorf("parse tmpfiles response: %w", err)
+		}
+		if result.Status != "success" || result.Data.URL == "" {
+			return "", fmt.Errorf("tmpfiles returned no file URL")
+		}
+		return strings.Replace(
+			result.Data.URL,
+			"org/",
+			"org/dl/",
+			1,
+		), nil
+	case "TempFile":
 		var result tempfileResponse
 		if err := json.Unmarshal(resp.Body, &result); err != nil {
 			return "", fmt.Errorf("parse tempfile response: %w", err)
@@ -327,5 +341,6 @@ func uploadCover(imageData []byte, contentType string) (string, error) {
 		}
 		return result.Files[0].URL + "preview", nil
 	}
+	
 	return "", fmt.Errorf("Artwork upload was not successful")
 }
