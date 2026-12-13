@@ -414,8 +414,8 @@ func (r *discordRPC) connect(username, token string) error {
 	device := "Windows 10"
 
 	if mobile == "true" {
-		browser = "Discord Android"
-		device = "Discord Android"
+		browser = "Android Chrome"
+		device = "Android"
 	}
 
 	// Send identify payload
