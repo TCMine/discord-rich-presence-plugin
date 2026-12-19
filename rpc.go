@@ -410,10 +410,12 @@ func (r *discordRPC) connect(username, token string) error {
 
 	mobile, _ := pdk.GetConfig(appearOnMobile)
 
+	os := "Windows 10"
 	browser := "Discord Client"
-	device := "Windows 10"
+	device := "Discord Client"
 
 	if mobile == "true" {
+		os = "Android"
 		browser = "Android Chrome"
 		device = "Android"
 	}
@@ -423,7 +425,7 @@ func (r *discordRPC) connect(username, token string) error {
 		Token:   token,
 		Intents: 0,
 		Properties: identifyProperties{
-			OS:      "Linux",
+			OS:      os,
 			Browser: browser,
 			Device:  device,
 		},
